@@ -57,6 +57,26 @@ type Instance struct {
 	Machine *Machine `json:"machine,omitempty"`
 }
 
+// MachineHarnesses is what GET /machines/harnesses says about one machine:
+// which harnesses a session can be started with there, as far as the server
+// can tell now. It is what a picker reads to offer any harness on any machine
+// and to mark the ones a machine cannot run.
+type MachineHarnesses struct {
+	MachineID string `json:"machine_id"`
+	// RunnerConnected is set for a runner machine only: whether its runner is
+	// connected now. A machine whose runner is not connected can start nothing.
+	RunnerConnected *bool `json:"runner_connected,omitempty"`
+	// HarnessesKnown is false when the server cannot tell which harness
+	// wrappers the machine has: a runner that is not connected, or a machine
+	// reached by ssh, which nothing asks. Harnesses is then empty, and means
+	// "not known", never "none".
+	HarnessesKnown bool `json:"harnesses_known"`
+	// Harnesses are the harnesses whose wrapper is installed on the machine:
+	// found on this host for a local machine, and reported by the runner when
+	// it connected for a runner machine.
+	Harnesses []Harness `json:"harnesses"`
+}
+
 // InstanceCredential binds a credential to a harness instance with priority.
 type InstanceCredential struct {
 	InstanceID   string `json:"instance_id"`

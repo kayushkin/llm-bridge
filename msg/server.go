@@ -384,11 +384,18 @@ type HarnessDefaults struct {
 
 // BridgePrefs stores user preferences for the bridge dashboard.
 type BridgePrefs struct {
-	LastHarness    string                     `json:"last_harness,omitempty"`
-	LastInstanceID string                     `json:"last_instance_id,omitempty"`
-	LastSession    map[string]string          `json:"last_session,omitempty"`
-	LastInstance   map[string]string          `json:"last_instance,omitempty"`
-	Defaults       map[string]HarnessDefaults `json:"defaults,omitempty"`
+	LastHarness    string `json:"last_harness,omitempty"`
+	LastInstanceID string `json:"last_instance_id,omitempty"`
+	// RecentInstanceIDs are the instances sessions were last started on by a
+	// deliberate pick, newest first, each once, at most
+	// MaximumRecentInstanceIDs. Whoever holds the record keeps it: every write
+	// of LastInstanceID moves that instance to the front
+	// (RecentInstanceIDsAfterPick), so the first entry is LastInstanceID. It
+	// is never written directly.
+	RecentInstanceIDs []string                   `json:"recent_instance_ids,omitempty"`
+	LastSession       map[string]string          `json:"last_session,omitempty"`
+	LastInstance      map[string]string          `json:"last_instance,omitempty"`
+	Defaults          map[string]HarnessDefaults `json:"defaults,omitempty"`
 
 	// PermissionMode is the global default mode applied to new sessions and
 	// to legacy sessions that haven't been migrated to a per-session value.
@@ -405,6 +412,39 @@ type BridgePrefs struct {
 	// removed once all live bridge-prefs.json files have a non-empty
 	// PermissionMode value.
 	BypassPermissions bool `json:"bypass_permissions,omitempty"`
+}
+
+// MaximumRecentInstanceIDs is how many instances BridgePrefs.RecentInstanceIDs
+// keeps. More than a picker shows, so that a few instances since disabled or
+// removed do not leave it with nothing to offer.
+const MaximumRecentInstanceIDs = 8
+
+// RecentInstanceIDsAfterPick is BridgePrefs.RecentInstanceIDs after a session
+// was started on picked: picked first, then the earlier entries without it,
+// cut to MaximumRecentInstanceIDs. previousLast is the record's
+// LastInstanceID before the pick; a record written before the list existed
+// has that and no list, and it is kept as the second entry so the list starts
+// with the one target already known.
+func RecentInstanceIDsAfterPick(recent []string, previousLast, picked string) []string {
+	if picked == "" {
+		return recent
+	}
+	earlier := recent
+	if len(earlier) == 0 && previousLast != "" {
+		earlier = []string{previousLast}
+	}
+	after := make([]string, 0, len(earlier)+1)
+	after = append(after, picked)
+	for _, id := range earlier {
+		if id == "" || id == picked {
+			continue
+		}
+		after = append(after, id)
+		if len(after) == MaximumRecentInstanceIDs {
+			break
+		}
+	}
+	return after
 }
 
 // ──────────────────────────────────────────────────────────────────────────────

@@ -392,10 +392,18 @@ type BridgePrefs struct {
 	// of LastInstanceID moves that instance to the front
 	// (RecentInstanceIDsAfterPick), so the first entry is LastInstanceID. It
 	// is never written directly.
-	RecentInstanceIDs []string                   `json:"recent_instance_ids,omitempty"`
-	LastSession       map[string]string          `json:"last_session,omitempty"`
-	LastInstance      map[string]string          `json:"last_instance,omitempty"`
-	Defaults          map[string]HarnessDefaults `json:"defaults,omitempty"`
+	RecentInstanceIDs []string `json:"recent_instance_ids,omitempty"`
+	// NewChatPlacement says where the chat's New button starts a session: on
+	// LastInstanceID (NewChatPlacementInstance), or, with LastHarness, wherever
+	// its first message says it should run (NewChatPlacementFirstMessage).
+	// Empty means NewChatPlacementInstance. A write of LastInstanceID that does
+	// not name a placement sets it back to NewChatPlacementInstance, so a page
+	// that does not know this field still ends the first-message choice by
+	// picking an instance.
+	NewChatPlacement string                     `json:"new_chat_placement,omitempty"`
+	LastSession      map[string]string          `json:"last_session,omitempty"`
+	LastInstance     map[string]string          `json:"last_instance,omitempty"`
+	Defaults         map[string]HarnessDefaults `json:"defaults,omitempty"`
 
 	// PermissionMode is the global default mode applied to new sessions and
 	// to legacy sessions that haven't been migrated to a per-session value.
@@ -412,6 +420,17 @@ type BridgePrefs struct {
 	// removed once all live bridge-prefs.json files have a non-empty
 	// PermissionMode value.
 	BypassPermissions bool `json:"bypass_permissions,omitempty"`
+}
+
+// The places BridgePrefs.NewChatPlacement may name.
+const (
+	NewChatPlacementInstance     = "instance"
+	NewChatPlacementFirstMessage = "first_message"
+)
+
+// NewChatPlacements lists every value BridgePrefs.NewChatPlacement may hold.
+func NewChatPlacements() []string {
+	return []string{NewChatPlacementInstance, NewChatPlacementFirstMessage}
 }
 
 // MaximumRecentInstanceIDs is how many instances BridgePrefs.RecentInstanceIDs

@@ -755,6 +755,13 @@ type CreateSessionRequest struct {
 	// refuses the create when none does. Naming an instance and needs at once
 	// is refused, since the two would contradict each other.
 	PlacementNeeds []PlacementNeed `json:"placement_needs,omitempty"`
+	// PlaceByFirstMessage asks the server to choose the machine from the
+	// first message the session is sent: it reads what that message will
+	// need (PlacementNeeds, PlacementNeedServerMachine among them) and moves
+	// the session there before its harness first starts. Until then the
+	// session holds the place it would get with no needs. It applies only
+	// when InstanceID and PlacementNeeds are both empty.
+	PlaceByFirstMessage bool `json:"place_by_first_message,omitempty"`
 }
 
 // SendMessageRequest is the request body for POST /sessions/{id}/send.

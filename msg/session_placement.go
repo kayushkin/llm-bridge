@@ -19,6 +19,12 @@ const (
 	// gigabytes at once (a model, a mesh fit, a big data set), so the machine
 	// must have at least PlacementLargeMemoryBytes free when it is placed.
 	PlacementNeedLargeMemory PlacementNeed = "large_memory"
+	// PlacementNeedServerMachine: the session works with what only the
+	// server's own machine holds (its repositories and their deploys, files
+	// in its home folder, the services and containers that run beside the
+	// server), so it runs there. On any machine a session reaches the
+	// server's own routes; this need is for everything else.
+	PlacementNeedServerMachine PlacementNeed = "server_machine"
 )
 
 // PlacementLargeMemoryBytes is how much free memory a machine must report to
@@ -40,6 +46,7 @@ func PlacementNeeds() []PlacementNeedDescription {
 		{PlacementNeedRust, "builds or tests Rust: the machine must have cargo"},
 		{PlacementNeedGPU, "runs work on an NVIDIA GPU: the machine must have one with a working driver"},
 		{PlacementNeedLargeMemory, "runs a job that holds several gigabytes at once: the machine must have at least 8 GiB free"},
+		{PlacementNeedServerMachine, "works with the server machine's repositories, deploys, files or the services beside the server: it runs on the server's own machine"},
 	}
 }
 
@@ -59,12 +66,16 @@ const (
 	PlacementDecidedByCaller = "caller"
 	// PlacementDecidedByServer: the request named none, and the server chose.
 	PlacementDecidedByServer = "server"
+	// PlacementDecidedByFirstMessage: the request asked to be placed by its
+	// first message, and the server chose from what a model read it to need.
+	PlacementDecidedByFirstMessage = "first_message"
 )
 
 // SessionPlacement records where a session was started and why. The server
-// writes one when it creates a session and never changes it: a session's
-// harness keeps its history on the machine it ran on, so a session resumes
-// where it was placed.
+// writes one when it creates a session and changes it only once, for a
+// session placed by its first message, before its harness first starts: a
+// session's harness keeps its history on the machine it ran on, so a session
+// resumes where it was placed.
 type SessionPlacement struct {
 	SessionID  string `json:"session_id"`
 	InstanceID string `json:"instance_id"`
@@ -79,6 +90,10 @@ type SessionPlacement struct {
 	// or was not taken. Empty when the caller named the instance.
 	Candidates []PlacementCandidate `json:"candidates"`
 	DecidedAt  time.Time            `json:"decided_at"`
+	// AwaitingFirstMessage is true while a session created with
+	// PlaceByFirstMessage holds its first place and waits for the message
+	// that decides where it runs.
+	AwaitingFirstMessage bool `json:"awaiting_first_message,omitempty"`
 }
 
 // PlacementCandidate is one machine the server weighed for a session.

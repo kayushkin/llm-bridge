@@ -597,8 +597,9 @@ type AgentStateEvent struct {
 
 // UsageTotalEvent is the body for EventUsageTotal. Carries the running
 // session totals, not a delta — emitted once after every ResultEvent
-// fan-out. ContextTokens / ContextLimit on Usage are last-value-wins
-// (state, not consumption); all other TokenUsage fields are summed.
+// fan-out. ContextTokens, ContextLimit and AutoCompactThresholdTokens on
+// Usage are last-value-wins (state, not consumption); all other TokenUsage
+// fields are summed.
 type UsageTotalEvent struct {
 	Usage TokenUsage `json:"usage"`          // cumulative across every result event in this session
 	Cost  *Cost      `json:"cost,omitempty"` // sum where reported; nil until any priced turn lands

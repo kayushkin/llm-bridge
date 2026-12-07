@@ -13,6 +13,13 @@ type TokenUsage struct {
 	ContextTokens    int `json:"context_tokens,omitempty"`
 	ContextLimit     int `json:"context_limit,omitempty"`
 
+	// AutoCompactThresholdTokens is the context size, in tokens, at which the
+	// harness compacts the conversation by itself. Like ContextTokens and
+	// ContextLimit it is state, not consumption: the newest value wins and it
+	// is never summed. Zero (and so absent on the wire) means the harness did
+	// not report one, or its auto-compact is off.
+	AutoCompactThresholdTokens int `json:"auto_compact_threshold_tokens,omitempty"`
+
 	Overflow map[string]json.RawMessage `json:"_overflow,omitempty"`
 }
 

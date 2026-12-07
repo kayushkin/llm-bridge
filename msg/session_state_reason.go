@@ -48,6 +48,7 @@ const (
 const (
 	ReasonProcessSpawned      SessionStateReason = "process_spawned"
 	ReasonSpawnFailed         SessionStateReason = "spawn_failed"
+	ReasonWaitingForMemory    SessionStateReason = "waiting_for_memory"
 	ReasonKilled              SessionStateReason = "killed"
 	ReasonUserInterrupt       SessionStateReason = "user_interrupt"
 	ReasonIdleReaped          SessionStateReason = "idle_reaped"
@@ -98,6 +99,7 @@ func SessionStateReasons() []SessionStateReasonDescription {
 		{ReasonMarkDoneUser, "a person marked the session done, or not done"},
 		{ReasonProcessSpawned, "the server started a harness process"},
 		{ReasonSpawnFailed, "the server could not start a harness process; reason_detail says why"},
+		{ReasonWaitingForMemory, "the machine the session runs on has too little free memory to start its harness process, so the server is waiting for some to free up; reason_detail says how much is free and how much it waits for"},
 		{ReasonKilled, "someone stopped the session"},
 		{ReasonUserInterrupt, "a person interrupted the turn"},
 		{ReasonIdleReaped, "the idle reaper killed the quiet harness process to free its memory; a message starts it again"},

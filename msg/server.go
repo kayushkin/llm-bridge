@@ -749,6 +749,12 @@ type CreateSessionRequest struct {
 	// takes RootSessionID and Depth from that session. An agent running in a
 	// bridge session finds its own id in LLM_BRIDGE_SESSION_ID.
 	ManagerSessionID string `json:"manager_session_id,omitempty"`
+	// PlacementNeeds lists what the session needs from the machine it runs on
+	// (PlacementNeeds is the vocabulary). It applies only when InstanceID is
+	// empty: the server then picks a machine that meets every need, and
+	// refuses the create when none does. Naming an instance and needs at once
+	// is refused, since the two would contradict each other.
+	PlacementNeeds []PlacementNeed `json:"placement_needs,omitempty"`
 }
 
 // SendMessageRequest is the request body for POST /sessions/{id}/send.

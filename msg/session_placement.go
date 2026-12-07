@@ -1,0 +1,98 @@
+package msg
+
+import "time"
+
+// PlacementNeed names something a session needs from the machine it runs on.
+// A caller that creates a session without naming an instance may list needs
+// in CreateSessionRequest.PlacementNeeds, and the server then starts the
+// session only on a machine that meets every one of them.
+type PlacementNeed string
+
+const (
+	// PlacementNeedRust: the session builds or tests Rust, so the machine
+	// must have cargo on the PATH a login shell sees.
+	PlacementNeedRust PlacementNeed = "rust"
+	// PlacementNeedGPU: the session runs work on an NVIDIA GPU through CUDA,
+	// so the machine must have one with a working driver (nvidia-smi answers).
+	PlacementNeedGPU PlacementNeed = "gpu"
+	// PlacementNeedLargeMemory: the session runs one job that holds several
+	// gigabytes at once (a model, a mesh fit, a big data set), so the machine
+	// must have at least PlacementLargeMemoryBytes free when it is placed.
+	PlacementNeedLargeMemory PlacementNeed = "large_memory"
+)
+
+// PlacementLargeMemoryBytes is how much free memory a machine must report to
+// take a session that needs PlacementNeedLargeMemory: 8 GiB.
+const PlacementLargeMemoryBytes int64 = 8 << 30
+
+// PlacementNeedDescription is one entry of the need vocabulary as a client
+// reads it.
+type PlacementNeedDescription struct {
+	Need    PlacementNeed `json:"need"`
+	Summary string        `json:"summary"`
+}
+
+// PlacementNeeds is the whole vocabulary. It is the one list: the server
+// serves it, checks a create request against it, and a client builds its
+// choices from it.
+func PlacementNeeds() []PlacementNeedDescription {
+	return []PlacementNeedDescription{
+		{PlacementNeedRust, "builds or tests Rust: the machine must have cargo"},
+		{PlacementNeedGPU, "runs work on an NVIDIA GPU: the machine must have one with a working driver"},
+		{PlacementNeedLargeMemory, "runs a job that holds several gigabytes at once: the machine must have at least 8 GiB free"},
+	}
+}
+
+// ValidPlacementNeed reports whether need is on PlacementNeeds.
+func ValidPlacementNeed(need PlacementNeed) bool {
+	for _, described := range PlacementNeeds() {
+		if described.Need == need {
+			return true
+		}
+	}
+	return false
+}
+
+// Who decided where a session runs.
+const (
+	// PlacementDecidedByCaller: the create request named the instance.
+	PlacementDecidedByCaller = "caller"
+	// PlacementDecidedByServer: the request named none, and the server chose.
+	PlacementDecidedByServer = "server"
+)
+
+// SessionPlacement records where a session was started and why. The server
+// writes one when it creates a session and never changes it: a session's
+// harness keeps its history on the machine it ran on, so a session resumes
+// where it was placed.
+type SessionPlacement struct {
+	SessionID  string `json:"session_id"`
+	InstanceID string `json:"instance_id"`
+	MachineID  string `json:"machine_id"`
+	// MachineName is for display only, as it was when the session was placed.
+	MachineName string          `json:"machine_name"`
+	Needs       []PlacementNeed `json:"needs"`
+	DecidedBy   string          `json:"decided_by"`
+	// Reason is one plain sentence a person can read.
+	Reason string `json:"reason"`
+	// Candidates are the machines the server weighed, each with why it was
+	// or was not taken. Empty when the caller named the instance.
+	Candidates []PlacementCandidate `json:"candidates"`
+	DecidedAt  time.Time            `json:"decided_at"`
+}
+
+// PlacementCandidate is one machine the server weighed for a session.
+type PlacementCandidate struct {
+	MachineID   string `json:"machine_id"`
+	MachineName string `json:"machine_name"`
+	InstanceID  string `json:"instance_id,omitempty"`
+	// Eligible is false when the machine could not take the session at all;
+	// Reason then says why.
+	Eligible bool   `json:"eligible"`
+	Reason   string `json:"reason"`
+	// AvailableMemoryBytes is the machine's free memory at its newest reading
+	// (0 when there is none), and Sessions how many harness processes the
+	// server was running there.
+	AvailableMemoryBytes int64 `json:"available_memory_bytes"`
+	Sessions             int   `json:"sessions"`
+}

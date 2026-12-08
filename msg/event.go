@@ -458,6 +458,13 @@ const (
 	SystemSubtypeHeldMessageDeliveryFailed = "held_message_delivery_failed"
 )
 
+// SystemSubtypeConversationRestored is the SystemEvent subtype the server
+// writes into a session when the harness's own copy of the conversation was
+// missing from disk and the server put it back before resuming: from its
+// conversation archive, or rebuilt from the session's event log. Message
+// says which, in a sentence a person can read in the chat.
+const SystemSubtypeConversationRestored = "conversation_restored"
+
 // SystemSubtypeBackgroundTasksChanged is the SystemEvent subtype on which a
 // harness reports its full list of running background tasks — see
 // SystemEvent.BackgroundTasks.

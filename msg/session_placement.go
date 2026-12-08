@@ -94,6 +94,46 @@ type SessionPlacement struct {
 	// PlaceByFirstMessage holds its first place and waits for the message
 	// that decides where it runs.
 	AwaitingFirstMessage bool `json:"awaiting_first_message,omitempty"`
+	// Repositories are the repo-store repositories a first message was read
+	// to work on, the one the work is mainly about first, each with its home
+	// machine. The first one's home decides where the session runs.
+	Repositories []PlacementRepository `json:"repositories,omitempty"`
+	// RelatedSessions are open chats a first message was read to continue
+	// or to overlap, each with the machine it runs on.
+	RelatedSessions []PlacementRelatedSession `json:"related_sessions,omitempty"`
+	// AwayFromHome is true when the main repository's home machine could not
+	// take the session and it runs on another machine, whose copy of the
+	// repository may differ from the home's.
+	AwayFromHome bool `json:"away_from_home,omitempty"`
+	// NoteForAgent is what the session's agent is told about where it runs:
+	// that it is away from its repository's home, and which open chats work
+	// on the same thing. The server gives it to the harness with the host
+	// prompt at every start. Empty when there is nothing to tell.
+	NoteForAgent string `json:"note_for_agent,omitempty"`
+}
+
+// PlacementRepository is one repository a first message works on.
+type PlacementRepository struct {
+	// RepoID is repo-store's id.
+	RepoID int64 `json:"repo_id"`
+	// Name is for display only.
+	Name string `json:"name"`
+	// HomeMachineID is the machine its sessions run on: repo-store's home
+	// machine, or this server's own machine when the repository names none.
+	HomeMachineID string `json:"home_machine_id"`
+	// HomeMachineName is for display only.
+	HomeMachineName string `json:"home_machine_name"`
+}
+
+// PlacementRelatedSession is one open chat a first message continues or
+// overlaps.
+type PlacementRelatedSession struct {
+	SessionID   string `json:"session_id"`
+	MachineID   string `json:"machine_id"`
+	MachineName string `json:"machine_name"`
+	// Goal is the chat's brief as it was when the session was placed, for
+	// display only.
+	Goal string `json:"goal"`
 }
 
 // PlacementCandidate is one machine the server weighed for a session.

@@ -113,6 +113,11 @@ const (
 	// to no session (SessionID is empty) and RequestID is the message's id on
 	// this server.
 	SignalSourcePeerMessage SignalSource = "peer_message"
+	// SignalSourceGoalRun means a session's goal run produced the signal: the
+	// goal was reached, or the run stopped because it needs the person, hit
+	// one of its limits, or is close to its spending limit. RequestID is the
+	// goal run's id (goal_run_000001).
+	SignalSourceGoalRun SignalSource = "goal_run"
 )
 
 // SignalSurface is where a signal renders. It is a projection of

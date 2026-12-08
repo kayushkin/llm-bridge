@@ -116,6 +116,9 @@ type GoalRunCheck struct {
 	// NeedsPerson: the report says the agent cannot go on without something
 	// only the person can give.
 	NeedsPerson bool `json:"needs_person"`
+	// AsksPerson: the report asks the person anything, needed or not. A
+	// careful run stops for any question; the others only for NeedsPerson.
+	AsksPerson bool `json:"asks_person"`
 	// Summary is the checker's sentence or two on where the work stands.
 	Summary  string          `json:"summary"`
 	Decision GoalRunDecision `json:"decision"`

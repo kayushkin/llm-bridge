@@ -526,7 +526,8 @@ type MaterializedTool struct {
 // holds) grew inside the window. A whole-life read carries no cost, because a
 // session's whole-life cost is ManagedSession.SpendUSD (and the summary's
 // spendUsd) — summing result costs here is what once recorded $267.71 for a
-// session that cost $97.60.
+// session that cost $97.60. SessionACU is the same growth of
+// SessionCostEvent.TotalACU, for a harness that bills in ACUs.
 type SessionAggregate struct {
 	SessionID        string                `json:"session_id"`
 	Turns            int                   `json:"turns"`
@@ -538,6 +539,7 @@ type SessionAggregate struct {
 	Model            string                `json:"model,omitempty"`
 	APICallUsage     []SessionAPICallUsage `json:"api_call_usage,omitempty"`
 	SessionCostUSD   float64               `json:"session_cost_usd,omitempty"`
+	SessionACU       float64               `json:"session_acu,omitempty"`
 }
 
 // SessionAPICallUsage is one session's api_call events of one query_source,

@@ -683,10 +683,14 @@ type APISpendTotalEvent struct {
 // TotalUSD is that estimate, never lower than a previous one for the same
 // session. APISpendUSD and TurnResultUSD are the two inputs, session-cumulative,
 // for a reader who wants to see why.
+//
+// TotalACU is the session's per-turn result ACUs (Cost.ACU) summed over every
+// harness process, for a harness that bills in ACUs; it never goes down.
 type SessionCostEvent struct {
 	TotalUSD      float64 `json:"total_usd"`
 	APISpendUSD   float64 `json:"api_spend_usd"`
 	TurnResultUSD float64 `json:"turn_result_usd"`
+	TotalACU      float64 `json:"total_acu,omitempty"`
 }
 
 // TurnCompleteEvent is the body for EventTurnComplete. Emitted once per

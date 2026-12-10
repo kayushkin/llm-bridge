@@ -30,4 +30,9 @@ type Cost struct {
 	OutputUSD    float64 `json:"output_usd,omitempty"`
 	IsByok       bool    `json:"is_byok,omitempty"`
 	UpstreamCost float64 `json:"upstream_cost,omitempty"`
+	// ACU is what the harness reports the work cost in Cognition's ACUs
+	// (Devin's billing unit), as reported, never converted. A harness that
+	// bills in ACUs leaves TotalUSD at zero; turning ACUs into dollars needs
+	// the operator's price per ACU and is the reader's job.
+	ACU float64 `json:"acu,omitempty"`
 }

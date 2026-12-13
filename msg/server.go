@@ -265,6 +265,12 @@ type HarnessInfo struct {
 	Capabilities       []string `json:"capabilities"`
 	HookEvents         []string `json:"hook_events,omitempty"`
 	SupportedProviders []string `json:"supported_providers,omitempty"`
+	// UsageProvider names the usage-store provider whose subscription this
+	// harness's calls are billed to ("anthropic", "codex", "devin"): the key
+	// of that subscription in usage-store's GET /api/usage/limits, so a UI
+	// can show its limits beside the harness. Empty when no subscription with
+	// limits applies.
+	UsageProvider string `json:"usage_provider,omitempty"`
 
 	// SupportedPermissionModes lists the PermissionMode* values valid for
 	// this harness. Always includes at least "ask" and "bypass" (every

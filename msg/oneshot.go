@@ -16,6 +16,9 @@ type OneShotRequest struct {
 	// SystemPrompt is an optional system message.
 	SystemPrompt string `json:"system_prompt,omitempty"`
 
+	// Effort sets reasoning effort for this call. Empty leaves the CLI default.
+	Effort string `json:"effort,omitempty"`
+
 	// Model overrides the harness instance's default model. A request to the
 	// server's POST /oneshot names ModelRole instead and leaves this empty.
 	Model string `json:"model,omitempty"`

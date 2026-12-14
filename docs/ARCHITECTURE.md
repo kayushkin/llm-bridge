@@ -708,7 +708,9 @@ The `py/` directory contains **auto-generated Python dataclasses** derived from 
 
 **Generation:** Run `./generate-py.sh` to regenerate. This runs `cmd/genpy`, a Go program that uses `go/ast` to parse the Go source and emit Python dataclasses and constants. The output is stamped with the source commit SHA.
 
-**Drift check:** `deploy.sh` regenerates the types and diffs against the committed version. If they don't match, the deploy fails. This ensures the committed Python always reflects the current Go types.
+**Field names:** a field takes its JSON name. A JSON name that is a Python keyword cannot be an attribute, so it gets a trailing underscore, and the field's metadata keeps the JSON name: `BridgeBrief`'s `from` is `from_: str = field(metadata={"json": "from"})`. Soft keywords such as `type` stay as they are.
+
+**Drift check:** `deploy.sh` regenerates the types and diffs against the committed version. If they don't match, the deploy fails. This ensures the committed Python always reflects the current Go types. It then imports the module, so a file that does not parse fails the deploy too.
 
 **Workflow:**
 1. Edit Go types in `msg/`

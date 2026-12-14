@@ -70,8 +70,8 @@ func emitFile(name string, f *ast.File, fset *token.FileSet) {
 					ts := spec.(*ast.TypeSpec)
 					switch typ := ts.Type.(type) {
 					case *ast.StructType:
-						s := ts   // capture
-						t := typ  // capture
+						s := ts  // capture
+						t := typ // capture
 						doc := gd.Doc
 						if ts.Doc != nil {
 							doc = ts.Doc
@@ -190,9 +190,9 @@ func emitDataclass(name string, st *ast.StructType, doc *ast.CommentGroup) {
 		if jsonName == "" || jsonName == "-" {
 			// Struct fields without JSON tags (like ValidationFailure).
 			if len(f.Names) > 0 {
-				fieldName := toSnakeCase(f.Names[0].Name)
+				snakeName := toSnakeCase(f.Names[0].Name)
 				pyType := goFieldTypeToPython(f.Type, false)
-				fmt.Printf("    %s: %s\n", fieldName, pyType)
+				fmt.Printf("    %s\n", pythonFieldDeclaration(snakeName, pyType, false, ""))
 			}
 			continue
 		}
@@ -206,12 +206,43 @@ func emitDataclass(name string, st *ast.StructType, doc *ast.CommentGroup) {
 			comment = "  " + cleanInlineComment(f.Comment)
 		}
 
-		if optional {
-			fmt.Printf("    %s: %s | None = None%s\n", jsonName, pyType, comment)
-		} else {
-			fmt.Printf("    %s: %s%s\n", jsonName, pyType, comment)
-		}
+		fmt.Printf("    %s\n", pythonFieldDeclaration(jsonName, pyType, optional, comment))
 	}
+}
+
+// pythonKeywords are the names Python's parser refuses as identifiers
+// (keyword.kwlist). Soft keywords such as match, case and type are allowed.
+var pythonKeywords = map[string]bool{
+	"False": true, "None": true, "True": true, "and": true, "as": true,
+	"assert": true, "async": true, "await": true, "break": true, "class": true,
+	"continue": true, "def": true, "del": true, "elif": true, "else": true,
+	"except": true, "finally": true, "for": true, "from": true, "global": true,
+	"if": true, "import": true, "in": true, "is": true, "lambda": true,
+	"nonlocal": true, "not": true, "or": true, "pass": true, "raise": true,
+	"return": true, "try": true, "while": true, "with": true, "yield": true,
+}
+
+// pythonFieldDeclaration writes one dataclass field line, without indent or
+// newline. A wire name that is a Python keyword (BridgeBrief's "from") cannot
+// be an attribute, so the attribute gets a trailing underscore, as PEP 8
+// advises, and the wire name it stands for is kept in the field's metadata
+// under "json", so a decoder can map one to the other.
+func pythonFieldDeclaration(wireName, pyType string, optional bool, comment string) string {
+	annotation := pyType
+	if optional {
+		annotation = pyType + " | None"
+	}
+	if !pythonKeywords[wireName] {
+		if optional {
+			return fmt.Sprintf("%s: %s = None%s", wireName, annotation, comment)
+		}
+		return fmt.Sprintf("%s: %s%s", wireName, annotation, comment)
+	}
+	attributeName := wireName + "_"
+	if optional {
+		return fmt.Sprintf("%s: %s = field(default=None, metadata={\"json\": %q})%s", attributeName, annotation, wireName, comment)
+	}
+	return fmt.Sprintf("%s: %s = field(metadata={\"json\": %q})%s", attributeName, annotation, wireName, comment)
 }
 
 // --- Type mapping ---

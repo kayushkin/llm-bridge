@@ -82,6 +82,15 @@ fi
 mv "$PY_BEFORE" "$PY_OUTFILE"
 echo "    Python types are up to date."
 
+# Up to date is not the same as usable: from 2026-11-10 to 2026-12-14 the module
+# held a field named `from`, a Python keyword, and nothing noticed. Import it.
+echo "==> Checking the Python types import..."
+if ! ( cd "$REPO_DIR/py" && python3 -I -c 'import sys; sys.path.insert(0, "."); import llm_bridge_types' ); then
+  echo "ERROR: $PY_OUTFILE does not import. Fix cmd/genpy, run ./generate-py.sh, and commit."
+  exit 1
+fi
+echo "    Python types import."
+
 # ── Ensure changes are committed and pushed ──────────────────────────────────
 
 echo "==> Checking git state..."
@@ -109,7 +118,11 @@ echo "    All changes committed and pushed."
 
 # ── Version stamp info ────────────────────────────────────────────────────────
 
-STAMPED_SHA=$(head -1 "$OUTFILE" | grep -oP '@ \K[a-f0-9]+' || echo "unknown")
+# The stamp is the third line of the header that generate-ts.sh writes.
+if ! STAMPED_SHA=$(grep -m1 -oP '^// Generated from github.com/kayushkin/llm-bridge/msg @ \K[a-f0-9]+' "$OUTFILE"); then
+  echo "ERROR: $OUTFILE has no 'Generated from … @ <commit>' line. Run ./generate-ts.sh and commit."
+  exit 1
+fi
 echo "    Types generated from commit ${STAMPED_SHA:0:7}."
 echo "==> All checks passed. llm-bridge is ready for downstream consumption."
 

@@ -55,6 +55,12 @@ const (
 	ChatLinkInbound ChatLinkDirection = "inbound"
 	// ChatLinkOutbound is a turn's final reply, on its way to the person.
 	ChatLinkOutbound ChatLinkDirection = "outbound"
+	// ChatLinkFromAdministrator is a message the administrator of an account
+	// chat wrote into it from the bridge, on its way into the session: an
+	// answer to a question the chat asked them, or a line they typed. It never
+	// came from the platform and is never sent there as written; the reply it
+	// starts is what the person reads. SenderPrincipalID is the administrator.
+	ChatLinkFromAdministrator ChatLinkDirection = "administrator"
 )
 
 // ChatLinkMessageState is where a link message is.

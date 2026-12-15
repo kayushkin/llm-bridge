@@ -118,6 +118,15 @@ const (
 	// one of its limits, or is close to its spending limit. RequestID is the
 	// goal run's id (goal_run_000001).
 	SignalSourceGoalRun SignalSource = "goal_run"
+	// SignalSourceAccountChat means an account chat's reply asked the chat's
+	// administrator a question: whether to grant the person something the
+	// chat's instructions do not already allow. It sits on the account chat's
+	// session, only an administrator may answer or dismiss it, and the person
+	// the chat belongs to is never shown it. It is not part of the thread, so
+	// neither the person's next message nor a turn's end closes it. The
+	// answer goes into the chat as a line from the administrator and starts
+	// the reply that tells the person the outcome.
+	SignalSourceAccountChat SignalSource = "account_chat"
 )
 
 // SignalSurface is where a signal renders. It is a projection of

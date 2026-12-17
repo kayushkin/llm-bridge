@@ -59,6 +59,13 @@ const (
 	ReasonTaskCancelled       SessionStateReason = "task_cancelled"
 	ReasonParentProcessExited SessionStateReason = "parent_process_exited"
 	ReasonStartupReconcile    SessionStateReason = "startup_reconcile"
+	// ReasonTaskEndRepairedFromParentLog is the end of a subagent written
+	// long after its parent reported it, by a repair that read the report
+	// back from the parent's log: a row the server had left in the wrong state
+	// before the 2026-12-14 fix. The state is the one the report names
+	// (completed, error or aborted, as for the task_* reasons), and
+	// reason_detail names the report.
+	ReasonTaskEndRepairedFromParentLog SessionStateReason = "task_end_repaired_from_parent_log"
 )
 
 // SessionStateReasonDescription is one entry of the reason vocabulary as a
@@ -110,6 +117,7 @@ func SessionStateReasons() []SessionStateReasonDescription {
 		{ReasonTaskCancelled, "the parent reported this subagent's task canceled"},
 		{ReasonParentProcessExited, "the process this subagent ran inside is gone, and its task never reported an end"},
 		{ReasonStartupReconcile, "the server restarted while the session was working, and reset it"},
+		{ReasonTaskEndRepairedFromParentLog, "a repair read this subagent's end from the task status its parent had reported, after the row was left in the wrong state; reason_detail names the status and the event"},
 	}
 }
 

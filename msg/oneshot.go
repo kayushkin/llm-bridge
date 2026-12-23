@@ -68,6 +68,9 @@ type OneShotResponse struct {
 	// Usage tracks token consumption for cost accounting.
 	Usage TokenUsage `json:"usage"`
 
+	// Cost records what the harness reported. Operation budgets use list prices.
+	Cost *Cost `json:"cost,omitempty"`
+
 	// DurationMs is the wall-clock time of the call.
 	DurationMs int64 `json:"duration_ms"`
 

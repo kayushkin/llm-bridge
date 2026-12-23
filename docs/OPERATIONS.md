@@ -81,6 +81,11 @@ writes charged at the input price. A call on a subscription login costs
 nothing extra, so for those the figure is an upper bound. `usage.cost_basis`
 says `list_price`.
 
+`usage.tokens.input_tokens` excludes cache reads and writes. The receipt adds
+input, output, cache reads and cache writes once each to get
+`usage.tokens.total_tokens`. It records harness-reported ACUs separately in
+`usage.cost.acu`. They do not change the dollar budget.
+
 Two limits apply, and the lower one wins:
 
 - **Per organization per month.** An operator sets it with `PUT

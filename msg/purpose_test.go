@@ -245,3 +245,25 @@ func TestPurposeTitledFromTranscript(t *testing.T) {
 		}
 	}
 }
+
+func TestSessionCarriesAPersonsOwnWords(t *testing.T) {
+	cases := []struct {
+		purpose, origin string
+		want            bool
+	}{
+		{PurposeChat, "frontend", true},
+		{PurposeChat, "frontend-dash", true},
+		{PurposeVoice, "voice-intake", true},
+		{PurposeChat, "account-chat", false},
+		{PurposeChat, "orchestrator", false},
+		{PurposeVoice, "frontend", false},
+		{PurposeDelegate, "bridge-agent", false},
+		{PurposeHerald, "scheduler", false},
+		{"never-registered", "frontend", false},
+	}
+	for _, c := range cases {
+		if got := SessionCarriesAPersonsOwnWords(c.purpose, c.origin); got != c.want {
+			t.Errorf("SessionCarriesAPersonsOwnWords(%q, %q) = %v, want %v", c.purpose, c.origin, got, c.want)
+		}
+	}
+}

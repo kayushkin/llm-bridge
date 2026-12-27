@@ -75,6 +75,15 @@ type PurposeSpec struct {
 	// worker, a delegate — already carries that prompt as its name, and
 	// titling every one would cost a model call per run for nothing.
 	TitledFromTranscript bool
+
+	// CarriesAPersonsOwnWords says whether the user messages of a top-level
+	// session with this purpose, started by one of its Origins, are what a
+	// person typed or said, rather than text a program wrote. A chat and a
+	// voice session are; a delegate's prompt is its manager's. Other
+	// services start sessions of the same purpose for their own ends (a bot
+	// account's chat, the orchestrator's home chat), which is why the origin
+	// must be one of Origins: read it through SessionCarriesAPersonsOwnWords.
+	CarriesAPersonsOwnWords bool
 }
 
 // purposeSpecs is the registry. Keep it sorted by name.
@@ -92,7 +101,8 @@ var purposeSpecs = []PurposeSpec{
 		Origins: []string{"frontend", "frontend-dash", "llm-bridge-tui"},
 		Summary: "A human talking to a harness through a frontend.",
 
-		TitledFromTranscript: true,
+		TitledFromTranscript:    true,
+		CarriesAPersonsOwnWords: true,
 	},
 	{
 		Name:    PurposeClassifier,
@@ -244,6 +254,14 @@ var purposeSpecs = []PurposeSpec{
 		Summary: "Subagent spawned by a parent harness through its Task tool.",
 	},
 	{
+		Name:    PurposeVoice,
+		Type:    SessionTypeInteractive,
+		Origins: []string{"voice-intake"},
+		Summary: "A person talking to a harness by voice, from a phone or a watch.",
+
+		CarriesAPersonsOwnWords: true,
+	},
+	{
 		Name:    PurposeWorkflowSubagent,
 		Type:    SessionTypeSystem,
 		Origins: []string{"llm-bridge-claudecode"},
@@ -273,6 +291,7 @@ const (
 	PurposeScoper           = "scoper"
 	PurposeSessionAction    = "session-action"
 	PurposeSubagent         = "subagent"
+	PurposeVoice            = "voice"
 	PurposeWorkflowSubagent = "workflow-subagent"
 )
 
@@ -322,6 +341,23 @@ func PurposeSurfacesQuestions(name string) bool {
 func PurposeTitledFromTranscript(name string) bool {
 	p, ok := purposeByName[CanonicalPurpose(name)]
 	return ok && p.TitledFromTranscript
+}
+
+// SessionCarriesAPersonsOwnWords reports whether the user messages of a
+// session with this purpose and origin are a person's own words: its purpose
+// says so and one of the purpose's Origins started it. Superseded spellings
+// answer as their replacement. Unknown purposes answer false.
+func SessionCarriesAPersonsOwnWords(purpose, origin string) bool {
+	p, ok := purposeByName[CanonicalPurpose(purpose)]
+	if !ok || !p.CarriesAPersonsOwnWords {
+		return false
+	}
+	for _, expected := range p.Origins {
+		if expected == origin {
+			return true
+		}
+	}
+	return false
 }
 
 // KnownPurposes returns every registered spec, sorted by name. Superseded

@@ -95,11 +95,18 @@ type StatusRateLimit struct {
 	// Status is the provider's verdict: RateLimitAllowedWarning or
 	// RateLimitRejected. RateLimitAllowed is never stored — it clears the field.
 	Status string `json:"status"`
-	// LimitType names the window that was hit (five_hour, seven_day, ...).
+	// LimitType names the window that was hit (five_hour, seven_day, ...), or
+	// is RateLimitTypeCreditsRequired. Empty when the provider refused a turn
+	// for a usage limit without naming one, as Codex does.
 	LimitType string `json:"limit_type,omitempty"`
 	// ResetsAt is when that window resets, unix seconds. Zero when unreported.
 	ResetsAt int64 `json:"resets_at,omitempty"`
 }
+
+// RateLimitTypeCreditsRequired is StatusRateLimit.LimitType when the
+// subscription does not cover the model at all and the provider asks for
+// usage credits.
+const RateLimitTypeCreditsRequired = "credits_required"
 
 // Rate-limit verdicts carried on SystemEvent.RateLimitStatus.
 const (

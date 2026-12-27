@@ -184,8 +184,9 @@ func SessionActionReportsSuccessByDefault(actionType SessionActionType) bool {
 
 // A bridge report is a message the server, not the person, sends into a
 // session: a button's outcome, how a deploy the session started ended, that
-// the harness was restarted under the session, or a message one of the
-// session's subscriptions waited for.
+// the harness was restarted under the session, a message one of the session's
+// subscriptions waited for, or the message a provider refused to answer, sent
+// again after a handoff.
 // It travels as a user message, because that is the only way to start the
 // agent's turn, so the message carries its own mark: its whole text is one
 // <bridge-report kind="…">…</bridge-report> block, the same way Claude Code
@@ -196,6 +197,7 @@ const (
 	BridgeReportKindDeploy        = "deploy"
 	BridgeReportKindRestart       = "restart"
 	BridgeReportKindSubscription  = "subscription"
+	BridgeReportKindHandoff       = "handoff"
 )
 
 // WrapBridgeReport marks text as a bridge report of the given kind.

@@ -450,6 +450,11 @@ type SystemEvent struct {
 	// server mints it; a client pairs the frames by it. On the held frame,
 	// Message is the held text.
 	HeldMessageID string `json:"held_message_id,omitempty"`
+
+	// RunChange says what the session ran on and what it runs on now, on the
+	// subtypes SystemSubtypeSessionHandedOff, SystemSubtypeSessionModelChanged
+	// and SystemSubtypeSessionForked.
+	RunChange *SessionRunChange `json:"run_change,omitempty"`
 }
 
 // The three SystemEvent subtypes of a message the server held because it was

@@ -267,3 +267,14 @@ func TestSessionCarriesAPersonsOwnWords(t *testing.T) {
 		}
 	}
 }
+
+func TestPurposePersonsWordsArriveUnstamped(t *testing.T) {
+	if !PurposePersonsWordsArriveUnstamped(PurposeVoice) {
+		t.Error("voice-intake sends speech with no sender, so voice must say so")
+	}
+	for _, purpose := range []string{PurposeChat, PurposeDelegate, "never-registered"} {
+		if PurposePersonsWordsArriveUnstamped(purpose) {
+			t.Errorf("PurposePersonsWordsArriveUnstamped(%q) = true, want false", purpose)
+		}
+	}
+}

@@ -84,6 +84,16 @@ type PurposeSpec struct {
 	// account's chat, the orchestrator's home chat), which is why the origin
 	// must be one of Origins: read it through SessionCarriesAPersonsOwnWords.
 	CarriesAPersonsOwnWords bool
+
+	// PersonsWordsArriveUnstamped says the person's words reach a session of
+	// this purpose through a service that sends them as itself, so the
+	// server records no sender on them: voice-intake sends what a person
+	// said to a phone or a watch with its own credential. In such a session
+	// a message with no sender is the person's unless its text shows a
+	// program wrote it. In any other, a message with no sender is a
+	// program's once the server stamps the sender of every message a person
+	// sends.
+	PersonsWordsArriveUnstamped bool
 }
 
 // purposeSpecs is the registry. Keep it sorted by name.
@@ -259,7 +269,8 @@ var purposeSpecs = []PurposeSpec{
 		Origins: []string{"voice-intake"},
 		Summary: "A person talking to a harness by voice, from a phone or a watch.",
 
-		CarriesAPersonsOwnWords: true,
+		CarriesAPersonsOwnWords:     true,
+		PersonsWordsArriveUnstamped: true,
 	},
 	{
 		Name:    PurposeWorkflowSubagent,
@@ -358,6 +369,14 @@ func SessionCarriesAPersonsOwnWords(purpose, origin string) bool {
 		}
 	}
 	return false
+}
+
+// PurposePersonsWordsArriveUnstamped reports whether a person's words reach
+// a session of this purpose with no sender recorded. Superseded spellings
+// answer as their replacement. Unknown purposes answer false.
+func PurposePersonsWordsArriveUnstamped(name string) bool {
+	p, ok := purposeByName[CanonicalPurpose(name)]
+	return ok && p.PersonsWordsArriveUnstamped
 }
 
 // KnownPurposes returns every registered spec, sorted by name. Superseded

@@ -478,6 +478,13 @@ const (
 // says which, in a sentence a person can read in the chat.
 const SystemSubtypeConversationRestored = "conversation_restored"
 
+// SystemSubtypeMissedMessagesTold is the SystemEvent subtype a harness bridge
+// sends when the conversation it resumed holds the messages it was started
+// with in `missed_messages`: what the chat said on another harness or machine
+// while this conversation was away. The server sends them at every start
+// until this event comes.
+const SystemSubtypeMissedMessagesTold = "missed_messages_told"
+
 // SystemSubtypeBackgroundTasksChanged is the SystemEvent subtype on which a
 // harness reports its full list of running background tasks — see
 // SystemEvent.BackgroundTasks.

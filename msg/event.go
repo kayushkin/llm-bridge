@@ -393,6 +393,14 @@ type SystemEvent struct {
 	// subagents share the parent's session, and the server keys their rows on
 	// "agent-<task id>", the name of the transcript Claude Code writes.
 	SubagentHarnessSessionID string `json:"subagent_harness_session_id,omitempty"`
+	// ParentTaskID is the task id of the subagent that started this task, on
+	// "task_started", when a subagent started it and not the session itself: a
+	// subagent can spawn a subagent, and can run a shell command of its own.
+	// It names a TaskID an earlier task_started on the same stream announced.
+	//
+	// Empty when the session itself started the task, and from a harness that
+	// does not report who did.
+	ParentTaskID string `json:"parent_task_id,omitempty"`
 	// TaskStatus is the task's lifecycle status, normalized across the
 	// subtypes that report it. Terminal values are TaskStatusCompleted,
 	// TaskStatusFailed and TaskStatusCancelled; TaskStatusInProgress is not
@@ -631,6 +639,13 @@ type UsageTotalEvent struct {
 //	generate_session_title   — Haiku side-call to mint a session title
 //	prompt_suggestion        — TUI-only side-call generating suggested next prompts
 //	auxiliary                — other side-calls
+//
+// A subagent's call names the subagent the way every other frame of a subagent
+// does, by Event.HarnessParentID. The event still belongs to the session whose
+// process made the call: that session's total and spend ceiling cover its
+// subagents, and the server reads the parent id off it to tell what each
+// subagent cost (SessionCostEvent.IncludedInSessionID). Empty when the harness
+// could not say which subagent a call was made for.
 type APICallEvent struct {
 	Model               string  `json:"model"`
 	InputTokens         int     `json:"input_tokens"`
@@ -686,11 +701,20 @@ type APISpendTotalEvent struct {
 //
 // TotalACU is the session's per-turn result ACUs (Cost.ACU) summed over every
 // harness process, for a harness that bills in ACUs; it never goes down.
+//
+// IncludedInSessionID is the bridge session id of the session whose own cost
+// already holds all of this one's. The server sets it on a harness subagent's
+// cost: the subagent ran inside its parent's process, its model calls count
+// toward the parent's total and the parent's spend ceiling, and this event
+// says which part of that total was the subagent's. Whoever adds up costs
+// across sessions must leave out an event that carries it, or count that money
+// twice. Empty for a session whose cost is its own.
 type SessionCostEvent struct {
-	TotalUSD      float64 `json:"total_usd"`
-	APISpendUSD   float64 `json:"api_spend_usd"`
-	TurnResultUSD float64 `json:"turn_result_usd"`
-	TotalACU      float64 `json:"total_acu,omitempty"`
+	TotalUSD            float64 `json:"total_usd"`
+	APISpendUSD         float64 `json:"api_spend_usd"`
+	TurnResultUSD       float64 `json:"turn_result_usd"`
+	TotalACU            float64 `json:"total_acu,omitempty"`
+	IncludedInSessionID string  `json:"included_in_session_id,omitempty"`
 }
 
 // TurnCompleteEvent is the body for EventTurnComplete. Emitted once per

@@ -101,7 +101,8 @@ type SessionActionReview struct {
 	ReviewedAt time.Time `json:"reviewed_at"`
 }
 
-// SessionActionState is where a session action is in its one run.
+// SessionActionState is where a session action is: waiting, in its one run, or
+// withdrawn without one.
 type SessionActionState string
 
 const (
@@ -116,6 +117,9 @@ const (
 	// SessionActionOutcomeUnknown was running when llm-bridge-server stopped,
 	// so nobody saw how it ended.
 	SessionActionOutcomeUnknown SessionActionState = "outcome_unknown"
+	// SessionActionWithdrawn was taken back before anyone confirmed it, because
+	// it was out of date; WithdrawnReason says why. It never runs.
+	SessionActionWithdrawn SessionActionState = "withdrawn"
 )
 
 // SessionActionOffer is what an agent sends to put a button in its session:
@@ -227,6 +231,17 @@ type SessionActionRunRequest struct {
 	Inputs map[string]string `json:"inputs,omitempty"`
 }
 
+// SessionActionWithdrawRequest is the body of
+// POST /sessions/{id}/actions/{action_id}/withdraw, which the session's agent
+// or its owner sends when a button still waiting is out of date: its work is
+// done, or something else replaced it. The chat then draws the button disabled,
+// with Reason beside it, so the agent need not tell the person to ignore it.
+type SessionActionWithdrawRequest struct {
+	// Reason says why the button is out of date, in one short line the person
+	// reads: "dash was deployed at 21:45". Required.
+	Reason string `json:"reason"`
+}
+
 // SessionAction is one button in a session and the record of its run. Every
 // change to it is written to the session as an EventSessionAction carrying the
 // whole record, so the chat draws the button where it was offered and each
@@ -248,6 +263,10 @@ type SessionAction struct {
 	RunByPrincipalID string     `json:"run_by_principal_id,omitempty"`
 	StartedAt        *time.Time `json:"started_at,omitempty"`
 	FinishedAt       *time.Time `json:"finished_at,omitempty"`
+	// WithdrawnAt and WithdrawnReason are when and why a withdrawn action was
+	// taken back; both are empty in every other state.
+	WithdrawnAt     *time.Time `json:"withdrawn_at,omitempty"`
+	WithdrawnReason string     `json:"withdrawn_reason,omitempty"`
 	// Output is everything the run printed or answered: a deploy's combined
 	// output, the scheduler's reply.
 	Output string `json:"output,omitempty"`

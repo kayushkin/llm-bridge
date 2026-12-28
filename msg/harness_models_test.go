@@ -43,3 +43,31 @@ func TestConfigSessionRequestTellsPersistentOffFromAbsent(t *testing.T) {
 		t.Fatalf("a request that says nothing about persistent mentions it: %s", encoded)
 	}
 }
+
+// Going back to standard speed is a request too, and it names no tier.
+func TestAConfigRequestSaysStandardSpeedApartFromSayingNothing(t *testing.T) {
+	standard := ""
+	encoded, err := json.Marshal(ConfigSessionRequest{ServiceTier: &standard})
+	if err != nil {
+		t.Fatal(err)
+	}
+	if !strings.Contains(string(encoded), `"service_tier":""`) {
+		t.Fatalf("going back to standard speed was dropped: %s", encoded)
+	}
+	if encoded, err = json.Marshal(ConfigSessionRequest{}); err != nil {
+		t.Fatal(err)
+	}
+	if strings.Contains(string(encoded), "service_tier") {
+		t.Fatalf("a request that says nothing about speed mentions it: %s", encoded)
+	}
+}
+
+func TestAModelAnswersItsServiceTierById(t *testing.T) {
+	model := HarnessModel{ServiceTiers: []HarnessModelServiceTier{{ID: "priority", Name: "Fast"}}}
+	if tier, found := model.ServiceTier("priority"); !found || tier.Name != "Fast" {
+		t.Fatalf("priority answered %+v, %t", tier, found)
+	}
+	if _, found := model.ServiceTier(""); found {
+		t.Fatal("standard speed is not a service tier")
+	}
+}

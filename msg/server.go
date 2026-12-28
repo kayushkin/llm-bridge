@@ -875,6 +875,11 @@ type ConfigSessionRequest struct {
 	// leaves it as it is. Effort is kept while it is on, and used again after.
 	// A running turn keeps the mode it started in.
 	Persistent *bool `json:"persistent,omitempty"`
+	// ServiceTier is the speed the session's next turns run at: the id of one
+	// of its model's service tiers (HarnessModelServiceTier), or "" for
+	// standard speed. nil leaves it as it is. A running turn keeps the speed
+	// it started at.
+	ServiceTier *string `json:"service_tier,omitempty"`
 }
 
 // CreateInstanceRequest is the request body for POST /instances.

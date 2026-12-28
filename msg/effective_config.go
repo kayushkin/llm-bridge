@@ -62,7 +62,10 @@ const (
 	EffectiveSettingEffort EffectiveSettingKey = "effort"
 	// EffectiveSettingPersistent is whether the session runs in persistent
 	// mode (see EffortPersistent). Only the session itself ever sets it.
-	EffectiveSettingPersistent     EffectiveSettingKey = "persistent"
+	EffectiveSettingPersistent EffectiveSettingKey = "persistent"
+	// EffectiveSettingServiceTier is the speed the session runs at: the id of
+	// one of its model's service tiers, or "" for standard.
+	EffectiveSettingServiceTier    EffectiveSettingKey = "service_tier"
 	EffectiveSettingMaxBudget      EffectiveSettingKey = "max_budget"
 	EffectiveSettingDisabledTools  EffectiveSettingKey = "disabled_tools"
 	EffectiveSettingPermissionMode EffectiveSettingKey = "permission_mode"
@@ -81,7 +84,7 @@ const (
 
 // EffectiveSettingKeys is every key, in the order a view should list them.
 var EffectiveSettingKeys = []EffectiveSettingKey{
-	EffectiveSettingModel, EffectiveSettingEffort, EffectiveSettingPersistent, EffectiveSettingMaxBudget, EffectiveSettingDisabledTools,
+	EffectiveSettingModel, EffectiveSettingEffort, EffectiveSettingPersistent, EffectiveSettingServiceTier, EffectiveSettingMaxBudget, EffectiveSettingDisabledTools,
 	EffectiveSettingPermissionMode, EffectiveSettingPrincipal, EffectiveSettingInstance, EffectiveSettingAgent,
 	EffectiveSettingBundle, EffectiveSettingTools, EffectiveSettingContext, EffectiveSettingDeniedReadPaths,
 }

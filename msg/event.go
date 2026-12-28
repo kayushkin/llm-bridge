@@ -669,6 +669,9 @@ type APICallEvent struct {
 	RequestID           string  `json:"request_id,omitempty"`
 	QuerySource         string  `json:"query_source,omitempty"`
 	Effort              string  `json:"effort,omitempty"`
+	// ServiceTier is the speed the call ran at, when it was not the standard
+	// one: the id of a HarnessModelServiceTier. A tier has its own price.
+	ServiceTier string `json:"service_tier,omitempty"`
 }
 
 // APISpendTotalEvent is the body for EventAPISpendTotal — running

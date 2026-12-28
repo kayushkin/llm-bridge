@@ -33,6 +33,25 @@ type HarnessModelEffort struct {
 	Description string `json:"description,omitempty"`
 }
 
+// HarnessModelServiceTier is one speed a model can be run at beside its
+// standard one, which every model has and no list names: a session at standard
+// speed has no service tier.
+type HarnessModelServiceTier struct {
+	// ID is the word the program takes: "priority" for Codex, "fast" for
+	// Claude Code.
+	ID string `json:"id"`
+	// Name is the program's name for it: "Fast".
+	Name string `json:"name"`
+	// Description says what it gains and costs, in the program's words when
+	// it has any.
+	Description string `json:"description,omitempty"`
+	// OutsidePlan says the login's subscription does not cover the tier: every
+	// call at it is paid for in credits on top of the plan. False when the
+	// plan covers it, however much faster it uses the allowance up, and when
+	// the login pays by the token anyway.
+	OutsidePlan bool `json:"outside_plan"`
+}
+
 // HarnessModel is one model a harness's program offers.
 type HarnessModel struct {
 	ID ModelID `json:"id"`
@@ -47,6 +66,9 @@ type HarnessModel struct {
 	DefaultEffort string `json:"default_effort,omitempty"`
 	// SupportsPersistent says the model can be put in persistent mode.
 	SupportsPersistent bool `json:"supports_persistent"`
+	// ServiceTiers are the speeds the model can be run at beside standard.
+	// Empty means standard is the only one.
+	ServiceTiers []HarnessModelServiceTier `json:"service_tiers"`
 	// ContextWindow is in tokens; 0 when the program does not say.
 	ContextWindow int `json:"context_window,omitempty"`
 }
@@ -54,6 +76,16 @@ type HarnessModel struct {
 // TakesEffort reports whether effort is one of the model's levels.
 func (model HarnessModel) TakesEffort(effort string) bool {
 	return slices.ContainsFunc(model.Efforts, func(level HarnessModelEffort) bool { return level.Value == effort })
+}
+
+// ServiceTier answers the model's service tier with the id, and whether it has
+// one.
+func (model HarnessModel) ServiceTier(id string) (HarnessModelServiceTier, bool) {
+	index := slices.IndexFunc(model.ServiceTiers, func(tier HarnessModelServiceTier) bool { return tier.ID == id })
+	if index < 0 {
+		return HarnessModelServiceTier{}, false
+	}
+	return model.ServiceTiers[index], true
 }
 
 // HarnessModelList is every model a harness's program offers, in the

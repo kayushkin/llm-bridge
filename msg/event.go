@@ -295,10 +295,10 @@ const (
 // opens it. It is empty for a file a person uploaded. Generation is set only
 // for an image the bridge's image route made.
 //
-// WidthPixels and HeightPixels are how large a picture is as a browser draws
-// it, turned the way its EXIF orientation says, so a page can keep its place
-// before the bytes arrive. Both are 0 for a file that is not a picture and for
-// one whose size the server could not read.
+// WidthPixels and HeightPixels are how large a picture or a video is as a
+// browser draws it, turned the way the file says the camera was held, so a page
+// can keep its place before the bytes arrive. Both are 0 for any other file and
+// for one whose size the server could not read.
 type SessionFile struct {
 	FileID       string                 `json:"file_id"`
 	SessionID    string                 `json:"session_id"`

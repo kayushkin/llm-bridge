@@ -58,8 +58,11 @@ type EffectiveSetting struct {
 type EffectiveSettingKey string
 
 const (
-	EffectiveSettingModel          EffectiveSettingKey = "model"
-	EffectiveSettingEffort         EffectiveSettingKey = "effort"
+	EffectiveSettingModel  EffectiveSettingKey = "model"
+	EffectiveSettingEffort EffectiveSettingKey = "effort"
+	// EffectiveSettingPersistent is whether the session runs in persistent
+	// mode (see EffortPersistent). Only the session itself ever sets it.
+	EffectiveSettingPersistent     EffectiveSettingKey = "persistent"
 	EffectiveSettingMaxBudget      EffectiveSettingKey = "max_budget"
 	EffectiveSettingDisabledTools  EffectiveSettingKey = "disabled_tools"
 	EffectiveSettingPermissionMode EffectiveSettingKey = "permission_mode"
@@ -78,7 +81,7 @@ const (
 
 // EffectiveSettingKeys is every key, in the order a view should list them.
 var EffectiveSettingKeys = []EffectiveSettingKey{
-	EffectiveSettingModel, EffectiveSettingEffort, EffectiveSettingMaxBudget, EffectiveSettingDisabledTools,
+	EffectiveSettingModel, EffectiveSettingEffort, EffectiveSettingPersistent, EffectiveSettingMaxBudget, EffectiveSettingDisabledTools,
 	EffectiveSettingPermissionMode, EffectiveSettingPrincipal, EffectiveSettingInstance, EffectiveSettingAgent,
 	EffectiveSettingBundle, EffectiveSettingTools, EffectiveSettingContext, EffectiveSettingDeniedReadPaths,
 }

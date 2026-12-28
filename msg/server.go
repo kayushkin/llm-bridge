@@ -291,6 +291,13 @@ type HarnessInfo struct {
 	// Harnesses without sandbox-level network gating set this false; the
 	// bridge can still implement an equivalent via hook-store rules later.
 	SupportsDisableNetwork bool `json:"supports_disable_network,omitempty"`
+
+	// ModelList is what the harness's own program last said it offers: its
+	// models in its order, with each one's efforts. Nil for a harness whose
+	// wrapper cannot ask its program, or whose program has not answered yet;
+	// a picker then falls back to the registry's models for
+	// SupportedProviders and cannot say which efforts one takes.
+	ModelList *HarnessModelList `json:"model_list,omitempty"`
 }
 
 // ──────────────────────────────────────────────────────────────────────────────
@@ -864,6 +871,10 @@ type ConfigSessionRequest struct {
 	Effort        string   `json:"effort,omitempty"`
 	DisabledTools []string `json:"disabled_tools"`
 	MaxBudget     *float64 `json:"max_budget,omitempty"`
+	// Persistent turns persistent mode on or off (see EffortPersistent); nil
+	// leaves it as it is. Effort is kept while it is on, and used again after.
+	// A running turn keeps the mode it started in.
+	Persistent *bool `json:"persistent,omitempty"`
 }
 
 // CreateInstanceRequest is the request body for POST /instances.

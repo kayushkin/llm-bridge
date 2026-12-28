@@ -48,6 +48,10 @@ type SessionRunChange struct {
 	RequestedByAgentOfSessionID string `json:"requested_by_agent_of_session_id,omitempty"`
 	// ForkedSessionID is the new session, on SystemSubtypeSessionForked.
 	ForkedSessionID string `json:"forked_session_id,omitempty"`
+	// SettingChanges is a sentence for each setting that changed with the
+	// model because the new one does not take it: the effort, or persistent
+	// mode. Message ends with the same sentences.
+	SettingChanges []string `json:"setting_changes,omitempty"`
 }
 
 // SessionHandoffCause says why a session was handed off.

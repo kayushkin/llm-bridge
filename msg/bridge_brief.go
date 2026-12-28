@@ -31,6 +31,7 @@ const (
 	BridgeBriefKindPeerRequest   = "peer-request"
 	BridgeBriefKindPeerPlacement = "peer-placement"
 	BridgeBriefKindSweep         = "sweep"
+	BridgeBriefKindMachineWatch  = "machine-watch"
 )
 
 // BridgeBrief is one brief before it is written out.

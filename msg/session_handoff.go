@@ -42,6 +42,10 @@ type SessionRunChange struct {
 	HandoffID string `json:"handoff_id,omitempty"`
 	// Cause says why it was handed off, on SystemSubtypeSessionHandedOff.
 	Cause SessionHandoffCause `json:"cause,omitempty"`
+	// Reason is the sentence the agent that moved the session gave, and
+	// RequestedByAgentOfSessionID the session it runs in, when an agent did.
+	Reason                      string `json:"reason,omitempty"`
+	RequestedByAgentOfSessionID string `json:"requested_by_agent_of_session_id,omitempty"`
 	// ForkedSessionID is the new session, on SystemSubtypeSessionForked.
 	ForkedSessionID string `json:"forked_session_id,omitempty"`
 }
@@ -80,8 +84,13 @@ type SessionHandoff struct {
 	// ThroughEventID is the session's newest event when it was handed off.
 	ThroughEventID int64 `json:"through_event_id"`
 	// RequestedByPrincipalID is who asked; empty for the server itself.
-	RequestedByPrincipalID string    `json:"requested_by_principal_id,omitempty"`
-	CreatedAt              time.Time `json:"created_at"`
+	RequestedByPrincipalID string `json:"requested_by_principal_id,omitempty"`
+	// RequestedByAgentOfSessionID is the session whose agent asked, acting for
+	// that principal; empty when the person did. Reason is why, in the words
+	// of whoever asked: an agent must say, a person need not.
+	RequestedByAgentOfSessionID string    `json:"requested_by_agent_of_session_id,omitempty"`
+	Reason                      string    `json:"reason,omitempty"`
+	CreatedAt                   time.Time `json:"created_at"`
 }
 
 // HandoffSessionRequest is the body of POST /sessions/{id}/handoff. At least
@@ -97,6 +106,11 @@ type HandoffSessionRequest struct {
 	// BridgeReportKindHandoff, which chat clients fold, so the chat shows the
 	// person's own words once.
 	ResendUnansweredMessage bool `json:"resend_unanswered_message,omitempty"`
+	// Reason is why, in one sentence, shown in the chat. A session's agent
+	// must give one. It may move another session only to an instance of the
+	// same harness and with the same model: changing either is the person's
+	// choice, which an agent offers with a hand_off_session button.
+	Reason string `json:"reason,omitempty"`
 }
 
 // HandoffSessionResponse answers POST /sessions/{id}/handoff.
@@ -129,6 +143,22 @@ type SessionHandoffOptions struct {
 	Options              []SessionHandoffOption `json:"options"`
 }
 
+// SessionHandoffFiles says what a session's folder is on the machine a
+// handoff would take it to.
+type SessionHandoffFiles string
+
+const (
+	// SessionHandoffFilesSame: the same machine, so the same files.
+	SessionHandoffFilesSame SessionHandoffFiles = "same"
+	// SessionHandoffFilesMatchingFolder: another machine, with a folder that
+	// matches the session's: its own copy of the repository, or its own folder
+	// of repositories. What the session did not push is not in it, and a
+	// folder of repositories may lack the one it works in.
+	SessionHandoffFilesMatchingFolder SessionHandoffFiles = "matching_folder"
+	// SessionHandoffFilesAbsent: another machine, where no folder matches.
+	SessionHandoffFilesAbsent SessionHandoffFiles = "absent"
+)
+
 // SessionHandoffOption is one instance a session could run on, its own
 // included.
 type SessionHandoffOption struct {
@@ -145,6 +175,9 @@ type SessionHandoffOption struct {
 	// up for that model, such as "weekly limit at 100%". Empty when none is
 	// known to be. The session can still go there.
 	UsageLimitReached string `json:"usage_limit_reached,omitempty"`
+	// Files says what of the session's folder is on the machine it would go
+	// to. Empty when it cannot go there.
+	Files SessionHandoffFiles `json:"files,omitempty"`
 	// CarriesOnEarlierConversation is true when the session ran on this
 	// instance before and its harness would carry on that conversation.
 	CarriesOnEarlierConversation bool `json:"carries_on_earlier_conversation,omitempty"`

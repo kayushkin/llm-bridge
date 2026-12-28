@@ -42,15 +42,14 @@ type Machine struct {
 // Machine pointer is populated by API responses for client convenience;
 // internal storage code reads from the machines table directly.
 type Instance struct {
-	ID                    string    `json:"id"`
-	HarnessType           Harness   `json:"harness_type"`
-	Name                  string    `json:"name"`
-	MachineID             string    `json:"machine_id"`
-	WorkingDir            string    `json:"working_dir,omitempty"` // overrides Machine.DefaultWorkingDir for this instance
-	MaxConcurrentSessions int       `json:"max_concurrent_sessions"`
-	Enabled               bool      `json:"enabled"`
-	CreatedAt             time.Time `json:"created_at"`
-	UpdatedAt             time.Time `json:"updated_at"`
+	ID          string    `json:"id"`
+	HarnessType Harness   `json:"harness_type"`
+	Name        string    `json:"name"`
+	MachineID   string    `json:"machine_id"`
+	WorkingDir  string    `json:"working_dir,omitempty"` // overrides Machine.DefaultWorkingDir for this instance
+	Enabled     bool      `json:"enabled"`
+	CreatedAt   time.Time `json:"created_at"`
+	UpdatedAt   time.Time `json:"updated_at"`
 
 	// Machine is populated by API responses (denormalized for the client).
 	// Storage and routing code looks up the machine by ID directly.

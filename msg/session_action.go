@@ -46,6 +46,11 @@ const (
 	// SessionActionStopSession stops another session, named by
 	// TargetSessionID: kills its harness process and marks it aborted.
 	SessionActionStopSession SessionActionType = "stop_session"
+	// SessionActionHandOffSession hands another session, named by
+	// TargetSessionID, off to InstanceID, or to Model where it is, as POST
+	// /sessions/{id}/handoff does. It is how an agent offers a change of
+	// harness or model, which it may not make by itself.
+	SessionActionHandOffSession SessionActionType = "hand_off_session"
 )
 
 // OfferableSessionActionTypes is every action type an agent may offer now,
@@ -61,6 +66,7 @@ var OfferableSessionActionTypes = []SessionActionType{
 	SessionActionNewSessionAndSend,
 	SessionActionSendToSession,
 	SessionActionStopSession,
+	SessionActionHandOffSession,
 }
 
 // SessionActionResultFormat says how the chat draws an action's output.
@@ -136,12 +142,16 @@ type SessionActionOffer struct {
 	// SchedulerJobID is the scheduler's id of the job to run.
 	SchedulerJobID int64 `json:"scheduler_job_id,omitempty"`
 	// Message is the text to send, for fork_and_send, new_session_and_send,
-	// send_to_session and background_agent, and the question for model_call.
+	// send_to_session and background_agent, the question for model_call, and
+	// the reason a hand_off_session gives, which the chat shows (optional).
 	Message string `json:"message,omitempty"`
 	// TargetSessionID is llm-bridge-server's id of the session a
-	// send_to_session or stop_session acts on. It cannot be the session the
-	// button is offered in.
+	// send_to_session, stop_session or hand_off_session acts on. It cannot be
+	// the session the button is offered in.
 	TargetSessionID string `json:"target_session_id,omitempty"`
+	// InstanceID is where hand_off_session sends the session; empty keeps its
+	// instance and changes only Model.
+	InstanceID string `json:"instance_id,omitempty"`
 	// ShellCommand is the command run_command runs with bash -l -c.
 	ShellCommand string `json:"shell_command,omitempty"`
 	// WorkingDirectory is where run_command runs; empty means the session's
@@ -150,8 +160,10 @@ type SessionActionOffer struct {
 	// ResultFormat is how the chat draws run_command's output; empty is text.
 	// model_call and background_agent answers are always markdown.
 	ResultFormat SessionActionResultFormat `json:"result_format,omitempty"`
-	// Model names the model for model_call (required) or background_agent
-	// (empty keeps this session's): a model-store id, alias or role.
+	// Model names the model for model_call (required), background_agent
+	// (empty keeps this session's) or hand_off_session (empty keeps the
+	// target's on the same harness, and takes the default of another): a
+	// model-store id, alias or role.
 	Model string `json:"model,omitempty"`
 	// MaximumCostUSD is the most a model_call or background_agent may spend,
 	// at list price. Required for both; the agent that offers the button sets

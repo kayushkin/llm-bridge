@@ -870,11 +870,10 @@ type ConfigSessionRequest struct {
 // MachineID is required — instances always belong to a machine. Use
 // CreateMachineRequest first (or have a runner enroll) to obtain one.
 type CreateInstanceRequest struct {
-	HarnessType           string `json:"harness_type"`
-	Name                  string `json:"name"`
-	MachineID             string `json:"machine_id"`
-	WorkingDir            string `json:"working_dir,omitempty"`
-	MaxConcurrentSessions int    `json:"max_concurrent_sessions,omitempty"`
+	HarnessType string `json:"harness_type"`
+	Name        string `json:"name"`
+	MachineID   string `json:"machine_id"`
+	WorkingDir  string `json:"working_dir,omitempty"`
 }
 
 // CreateMachineRequest is the request body for POST /machines.

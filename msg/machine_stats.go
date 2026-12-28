@@ -68,6 +68,13 @@ type MachineStats struct {
 	Batteries []MachineBattery `json:"batteries,omitempty"`
 	GPUs      []MachineGPU     `json:"gpus,omitempty"`
 
+	// Sessions is what each session's processes use on the machine, one entry
+	// for each session with a process there. It is null where the reading does
+	// not measure them (macOS), and empty where it did and found none. In WSL
+	// it counts the processes in the WSL virtual machine, not a Windows
+	// program one of them started.
+	Sessions []MachineSessionUsage `json:"sessions"`
+
 	// WSL is a reading of the WSL Linux virtual machine a runner in WSL runs
 	// in, beside the Windows reading this one holds: its own OS and kernel,
 	// CPU, memory limit, swap, uptime and virtual disk. Nil elsewhere.
@@ -76,6 +83,74 @@ type MachineStats struct {
 	// CollectionErrors names each part that could not be read, so a gap in the
 	// numbers is explained rather than silent.
 	CollectionErrors []string `json:"collection_errors,omitempty"`
+}
+
+// MachineSessionUsage is what one session's processes use on the machine it
+// runs on: its harness, and everything its agent started.
+type MachineSessionUsage struct {
+	SessionID string `json:"session_id"`
+	// CPUCoresUsed is the processor time they took since the previous
+	// reading, in cores: 2.5 is two and a half cores kept busy throughout.
+	// Nil on a session's first reading, which has nothing to count from.
+	CPUCoresUsed *float64 `json:"cpu_cores_used,omitempty"`
+	MemoryBytes  uint64   `json:"memory_bytes"`
+	ProcessCount int      `json:"process_count"`
+}
+
+// MachineLoad is how loaded one machine was over a window of its readings,
+// and which sessions loaded it. GET /machines/load answers one per machine.
+type MachineLoad struct {
+	MachineID   string `json:"machine_id"`
+	MachineName string `json:"machine_name"`
+	// IsServerMachine marks the machine the server itself runs on.
+	IsServerMachine bool `json:"is_server_machine,omitempty"`
+	// Connected is whether the server can start a session there now.
+	Connected bool `json:"connected"`
+	// WindowSeconds is how far back the readings go, and ReadingCount how
+	// many there were. Every average below is over them; with none, they are
+	// absent.
+	WindowSeconds   int64    `json:"window_seconds"`
+	ReadingCount    int      `json:"reading_count"`
+	CPUUsagePercent *float64 `json:"cpu_usage_percent,omitempty"`
+	CPULogicalCores int      `json:"cpu_logical_cores,omitempty"`
+	// AvailableMemoryBytes is free memory a new session could use: in WSL,
+	// the lower of the virtual machine's and Windows'.
+	AvailableMemoryBytes *int64 `json:"available_memory_bytes,omitempty"`
+	MemoryTotalBytes     uint64 `json:"memory_total_bytes,omitempty"`
+	// Busy says which resource ran short and in what words. Absent when none
+	// did, or when no reading could say.
+	Busy *MachineBusy `json:"busy,omitempty"`
+	// SessionsMeasured is whether the readings say what each session uses.
+	// Without it, Sessions lists the ones that run there and no numbers.
+	SessionsMeasured bool                 `json:"sessions_measured"`
+	Sessions         []MachineLoadSession `json:"sessions"`
+}
+
+// MachineResource is what a busy machine ran short of.
+type MachineResource string
+
+const (
+	MachineResourceCPU    MachineResource = "cpu"
+	MachineResourceMemory MachineResource = "memory"
+)
+
+// MachineBusy says why a machine counts as busy.
+type MachineBusy struct {
+	Resource MachineResource `json:"resource"`
+	// Because is one clause: "it averaged 93% CPU over the last 5 minutes".
+	Because string `json:"because"`
+}
+
+// MachineLoadSession is one session on a machine, with what it used there on
+// average over the window, heaviest first.
+type MachineLoadSession struct {
+	SessionID   string       `json:"session_id"`
+	DisplayName string       `json:"display_name,omitempty"`
+	Harness     Harness      `json:"harness"`
+	State       SessionState `json:"state"`
+	// CPUCoresUsed and MemoryBytes are absent when it was not measured.
+	CPUCoresUsed *float64 `json:"cpu_cores_used,omitempty"`
+	MemoryBytes  *uint64  `json:"memory_bytes,omitempty"`
 }
 
 // MachineDrive is one mounted file system.

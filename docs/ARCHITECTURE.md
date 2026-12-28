@@ -421,7 +421,6 @@ harness_instances
 ├── ssh_user (optional)
 ├── ssh_key_path (optional)
 ├── working_dir (where sessions run)
-├── max_concurrent_sessions (1, 5, 10, ...)
 ├── enabled (bool)
 ├── created_at
 └── updated_at

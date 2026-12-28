@@ -294,17 +294,24 @@ const (
 // session's agent stated it when sharing; the server records it and never
 // opens it. It is empty for a file a person uploaded. Generation is set only
 // for an image the bridge's image route made.
+//
+// WidthPixels and HeightPixels are how large a picture is as a browser draws
+// it, turned the way its EXIF orientation says, so a page can keep its place
+// before the bytes arrive. Both are 0 for a file that is not a picture and for
+// one whose size the server could not read.
 type SessionFile struct {
-	FileID     string                 `json:"file_id"`
-	SessionID  string                 `json:"session_id"`
-	Filename   string                 `json:"filename"`
-	MediaType  string                 `json:"media_type"`
-	SizeBytes  int64                  `json:"size_bytes"`
-	SharedBy   SessionFileSharer      `json:"shared_by"`
-	Path       string                 `json:"path"`
-	SourcePath string                 `json:"source_path,omitempty"`
-	Generation *SessionFileGeneration `json:"generation,omitempty"`
-	CreatedAt  time.Time              `json:"created_at"`
+	FileID       string                 `json:"file_id"`
+	SessionID    string                 `json:"session_id"`
+	Filename     string                 `json:"filename"`
+	MediaType    string                 `json:"media_type"`
+	SizeBytes    int64                  `json:"size_bytes"`
+	SharedBy     SessionFileSharer      `json:"shared_by"`
+	Path         string                 `json:"path"`
+	SourcePath   string                 `json:"source_path,omitempty"`
+	Generation   *SessionFileGeneration `json:"generation,omitempty"`
+	WidthPixels  int                    `json:"width_pixels,omitempty"`
+	HeightPixels int                    `json:"height_pixels,omitempty"`
+	CreatedAt    time.Time              `json:"created_at"`
 }
 
 // SessionFileGeneration is how the image route made a shared image: the

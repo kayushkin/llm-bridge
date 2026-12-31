@@ -67,7 +67,8 @@ const (
 	// Protocol server (`devin acp`).
 	HarnessDevin Harness = "devin"
 	// HarnessDatabricks is not an agent CLI: its wrapper calls models served
-	// on a Databricks workspace directly, for one-shot calls only.
+	// on a Databricks workspace directly, for one-shot calls and for text
+	// chat with no tools.
 	HarnessDatabricks Harness = "databricks"
 	// HarnessMock is a test/deploy-verification harness. Its wrapper binary
 	// (`llm-bridge-mock`, ships from llm-bridge-server/cmd/mock-harness)

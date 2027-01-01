@@ -40,6 +40,15 @@ type Event struct {
 	// written, carried beside the id for display only; never look a
 	// principal up by it.
 	SenderDisplayName string `json:"sender_display_name,omitempty"`
+	// SenderSessionID is the session whose agent wrote a user_message, or
+	// shared the file of a session_file event, set by the server from the
+	// token the agent presented or the button it offered. SenderPrincipalID
+	// is then the principal that session acts as, who did not write it: a
+	// message with a SenderSessionID is never a person's own words.
+	SenderSessionID string `json:"sender_session_id,omitempty"`
+	// SenderSessionDisplayName is that session's name when the message was
+	// written, for display only.
+	SenderSessionDisplayName string `json:"sender_session_display_name,omitempty"`
 
 	// TurnID is the bridge-server-minted identifier for an entire turn —
 	// from a user_message through every event it produces (init,

@@ -139,6 +139,14 @@ type ManagedSession struct {
 	Status  *SessionStatus `json:"status,omitempty"`
 	PID     int            `json:"pid,omitempty"`
 	AgentID string         `json:"agent_id,omitempty"`
+	// PersonaAgentSlug is the agent-store slug of the character this
+	// session's conversation speaks as, and PersonaName that agent's display
+	// name when the conversation started. Both empty for a session given no
+	// character, whose agent goes by its harness's name. The server records
+	// them when a conversation first starts; unlike AgentID they hold no
+	// grants and change nothing about what the session may do.
+	PersonaAgentSlug string `json:"persona_agent_slug,omitempty"`
+	PersonaName      string `json:"persona_name,omitempty"`
 	// PrincipalID is the principal-store id (principal_000001, human or
 	// group) this session was started as. Optional: a session with none
 	// behaves as every session did before the field existed. With one, the

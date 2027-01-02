@@ -49,6 +49,12 @@ type Event struct {
 	// SenderSessionDisplayName is that session's name when the message was
 	// written, for display only.
 	SenderSessionDisplayName string `json:"sender_session_display_name,omitempty"`
+	// WrittenByHarness is true on a user_message the harness put into the
+	// conversation by itself: the size of a picture it showed the model, the
+	// summary that replaces a conversation that ran out of room. Nobody sent
+	// it, so it has no sender, and a view never draws it as the words of a
+	// person or of another session.
+	WrittenByHarness bool `json:"written_by_harness,omitempty"`
 
 	// TurnID is the bridge-server-minted identifier for an entire turn —
 	// from a user_message through every event it produces (init,
